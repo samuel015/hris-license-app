@@ -1,0 +1,9 @@
+.env
+storage/sessions/*
+!storage/sessions/.gitignore
+storage/license/license.json
+!storage/license/.gitignore
+tools/SELLER_PRIVATE_KEY_DO_NOT_COMMIT.pem
+public/uploads/*
+!public/uploads/.gitignore
+vendor/

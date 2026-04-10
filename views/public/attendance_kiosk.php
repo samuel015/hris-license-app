@@ -1,0 +1,50 @@
+<?php
+$employees = $employees ?? [];
+$office = $office ?? null;
+$attendanceAction = $attendanceAction ?? 'checkin';
+$isCheckout = $attendanceAction === 'checkout';
+$pageTitle = $isCheckout ? 'Absen Out' : 'Absen In';
+$pageDescription = $isCheckout
+    ? 'Absensi pulang tanpa login. Aktifkan kamera dan GPS lalu kirim absensi.'
+    : 'Absensi masuk tanpa login. Aktifkan kamera dan GPS lalu kirim absensi.';
+?>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo e($pageTitle); ?></title>
+<style>
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#0f172a;color:#e2e8f0}.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 34px}.hero{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.hero h1{margin:0;font-size:32px;color:#fff}.hero p{margin:8px 0 0;color:#94a3b8}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{background:#111c33;border:1px solid rgba(148,163,184,.16);border-radius:28px;padding:22px;box-shadow:0 18px 40px rgba(2,6,23,.36)}.field{display:grid;gap:8px;margin-bottom:14px}.field label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8}.field select,.field input,.field textarea{height:52px;border:1px solid rgba(148,163,184,.22);border-radius:18px;background:#0b1324;color:#e2e8f0;padding:0 14px;font:inherit}.field textarea{height:auto;min-height:96px;padding:14px}.camera{border-radius:24px;overflow:hidden;background:#020617;min-height:340px;position:relative}.camera video,.camera img{width:100%;height:340px;object-fit:cover;display:block}.camera-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#94a3b8}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{height:48px;padding:0 18px;border:none;border-radius:16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.primary{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}.warn{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}.soft{background:#1e293b;color:#e2e8f0}.ghost{background:transparent;color:#e2e8f0;border:1px solid rgba(148,163,184,.22)}.submit{width:100%;margin-top:18px}.alert{padding:14px 16px;border-radius:16px;font-weight:700;margin-bottom:14px}.ok{background:#052e1b;color:#86efac}.err{background:#4c0519;color:#fda4af}.help{color:#94a3b8;font-size:13px;line-height:1.6}.office{padding:12px 14px;border-radius:18px;background:#0b1324;border:1px solid rgba(148,163,184,.16);color:#cbd5e1;font-size:14px}.list{display:grid;gap:10px;margin-top:14px;max-height:320px;overflow:auto}.item{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid rgba(148,163,184,.16);border-radius:18px;background:#0b1324}.badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:999px;background:#1e293b;color:#cbd5e1;font-size:12px;font-weight:800}.title-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.title-pill::before{content:'';width:10px;height:10px;border-radius:50%;background:<?php echo $isCheckout ? '#ef4444' : '#22c55e'; ?>;}@media(max-width:900px){.grid{grid-template-columns:1fr}.camera,.camera video,.camera img{min-height:260px;height:260px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div><div class="title-pill"><?php echo e($pageTitle); ?></div><h1><?php echo e($pageTitle); ?> Tanpa Login</h1><p><?php echo e($pageDescription); ?></p></div><div class="actions"><a class="btn ghost" href="index.php?route=login">Kembali ke Login</a></div></div>
+  <?php if (!empty($success)): ?><div class="alert ok"><?php echo e($success); ?></div><?php endif; ?>
+  <?php if (!empty($error)): ?><div class="alert err"><?php echo e($error); ?></div><?php endif; ?>
+  <div class="grid">
+    <form class="card" method="post" action="index.php?route=public-attendance/save" enctype="multipart/form-data" data-kiosk-form>
+      <div class="field"><label>Pegawai</label><select name="user_id" required><option value="">Pilih pegawai</option><?php foreach($employees as $employee): ?><option value="<?php echo e($employee['id']); ?>"><?php echo e($employee['name']); ?></option><?php endforeach; ?></select></div>
+      <div class="field"><label>Tipe Absensi</label><input type="text" value="<?php echo e($isCheckout ? 'Absen Pulang' : 'Absen Masuk'); ?>" readonly><input type="hidden" name="attendance_action" value="<?php echo e($attendanceAction); ?>"></div>
+      <div class="field"><label>Catatan</label><textarea name="note" placeholder="Catatan opsional"></textarea></div>
+      <div class="field"><label>Upload cadangan</label><input type="file" name="attendance_photo_file" accept=".jpg,.jpeg,.png,.webp"></div>
+      <input type="hidden" name="attendance_photo_data" data-photo-data>
+      <input type="hidden" name="latitude" data-gps-lat>
+      <input type="hidden" name="longitude" data-gps-lng>
+      <div class="actions"><button class="btn soft" type="button" data-camera-start>Nyalakan Kamera</button><button class="btn ghost" type="button" data-camera-capture>Ambil Foto</button><button class="btn ghost" type="button" data-camera-retake>Ulangi</button><button class="btn warn" type="button" data-get-location>Ambil GPS</button></div>
+      <button class="btn <?php echo $isCheckout ? 'danger' : 'primary'; ?> submit" type="submit"><?php echo e($isCheckout ? 'Kirim Absen Out' : 'Kirim Absen In'); ?></button>
+    </form>
+    <div class="card">
+      <div class="camera"><video autoplay playsinline muted data-camera-video></video><img alt="Preview" data-camera-preview style="display:none"><div class="camera-empty" data-camera-empty>Aktifkan kamera dan GPS sebelum mengirim absensi.</div><canvas data-camera-canvas hidden></canvas></div>
+      <p class="help" data-camera-status>Foto selfie dan lokasi GPS wajib terisi sebelum absensi dikirim.</p>
+      <p class="help" data-location-status>Lokasi belum diambil.</p>
+      <div class="office"><?php if($office): ?>Lokasi kantor: <strong><?php echo e($office['name']); ?></strong> | Radius <?php echo e((string) round((float) ($office['radius'] ?? 100))); ?> m<?php else: ?>Lokasi kantor belum diatur di menu Settings. GPS tetap direkam, tetapi radius belum bisa divalidasi.<?php endif; ?></div>
+      <div class="list"><?php foreach($employees as $employee): ?><div class="item"><div><strong><?php echo e($employee['name']); ?></strong><br><small><?php echo e($employee['username'] ?? '-'); ?></small></div><div><span class="badge">Aktif</span></div></div><?php endforeach; ?></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){var form=document.querySelector('[data-kiosk-form]');var hidden=form.querySelector('[data-photo-data]');var lat=form.querySelector('[data-gps-lat]');var lng=form.querySelector('[data-gps-lng]');var video=document.querySelector('[data-camera-video]');var canvas=document.querySelector('[data-camera-canvas]');var preview=document.querySelector('[data-camera-preview]');var empty=document.querySelector('[data-camera-empty]');var cameraStatus=document.querySelector('[data-camera-status]');var locationStatus=document.querySelector('[data-location-status]');var stream=null;function setCameraStatus(t){if(cameraStatus)cameraStatus.textContent=t;}function setLocationStatus(t){if(locationStatus)locationStatus.textContent=t;}function stop(){if(!stream)return;stream.getTracks().forEach(function(track){track.stop();});stream=null;}function start(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setCameraStatus('Browser belum mendukung kamera langsung.');return;}navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(function(s){stop();stream=s;video.srcObject=s;video.style.display='block';preview.style.display='none';if(empty)empty.style.display='none';setCameraStatus('Kamera aktif. Silakan ambil foto.');}).catch(function(err){setCameraStatus('Kamera gagal diakses: '+(err&&err.message?err.message:'izin ditolak'));});}function capture(){if(!stream){setCameraStatus('Aktifkan kamera dulu.');return;}var w=video.videoWidth||720,h=video.videoHeight||960;canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(video,0,0,w,h);var data=canvas.toDataURL('image/jpeg',0.92);hidden.value=data;preview.src=data;preview.style.display='block';video.style.display='none';stop();setCameraStatus('Foto siap dikirim.');}function retake(){hidden.value='';preview.style.display='none';start();}function getLocation(){if(!navigator.geolocation){setLocationStatus('Browser belum mendukung GPS.');return;}setLocationStatus('Mengambil lokasi...');navigator.geolocation.getCurrentPosition(function(pos){lat.value=pos.coords.latitude;lng.value=pos.coords.longitude;setLocationStatus('Lokasi GPS berhasil diambil.');},function(err){setLocationStatus(err&&err.message?err.message:'Gagal mengambil GPS.');},{enableHighAccuracy:true,timeout:15000,maximumAge:0});}document.querySelector('[data-camera-start]').addEventListener('click',start);document.querySelector('[data-camera-capture]').addEventListener('click',capture);document.querySelector('[data-camera-retake]').addEventListener('click',retake);document.querySelector('[data-get-location]').addEventListener('click',getLocation);form.addEventListener('submit',function(e){var fileInput=form.querySelector('input[type=file][name=attendance_photo_file]');if(hidden.value.trim()===''&&(!fileInput.files||!fileInput.files.length)){e.preventDefault();setCameraStatus('Foto wajib diisi dari kamera atau upload cadangan.');return;}if(!lat.value||!lng.value){e.preventDefault();setLocationStatus('GPS wajib diambil sebelum absensi.');}});})();
+</script>
+</body>
+</html>

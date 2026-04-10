@@ -1,0 +1,175 @@
+<?php
+$permissionCatalog = $permissionCatalog ?? [];
+$selectedPermissions = array_fill_keys($selectedPermissions ?? [], true);
+$wrapPermissionText = static function (string $text): string {
+    return str_replace(['-', '.'], ['-<wbr>', '.<wbr>'], e($text));
+};
+?>
+<style>
+.role-form-fallback{display:flex;flex-direction:column;gap:34px;padding:10px 10px 56px;max-width:1360px;margin:0 auto}
+.role-form-fallback *{box-sizing:border-box}
+.role-form-fallback .role-create-header{display:flex;align-items:flex-start;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:8px}
+.role-form-fallback .role-create-heading-wrap{display:flex;align-items:flex-start;gap:22px}
+.role-form-fallback .role-create-back{width:68px;height:68px;border-radius:999px;border:1.5px solid #dfe7f1;background:#fff;box-shadow:0 8px 16px rgba(15,23,42,.08);display:inline-flex;align-items:center;justify-content:center;color:#8e9bb3;flex-shrink:0;text-decoration:none}
+.role-form-fallback .role-create-back svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.role-form-fallback .role-create-heading h1{margin:0;font-size:58px;line-height:1.02;letter-spacing:-.065em;color:#0f1731;font-weight:800}
+.role-form-fallback .role-create-heading p{margin:12px 0 0;font-size:18px;line-height:1.35;color:#71829e}
+.role-form-fallback .role-create-save-btn{height:74px;padding:0 42px;border:none;border-radius:29px;background:linear-gradient(135deg,#6556ff 0%,#4837ef 100%);color:#fff;font-size:17px;font-weight:800;display:inline-flex;align-items:center;gap:14px;box-shadow:0 16px 32px rgba(94,77,255,.24);cursor:pointer}
+.role-form-fallback .role-create-save-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.role-form-fallback .role-create-grid{display:grid;grid-template-columns:306px minmax(0,1fr);gap:46px;align-items:start}
+.role-form-fallback .role-create-info-card,.role-form-fallback .role-create-permissions-card{background:#fff;border:1px solid #dfe7f1;border-radius:38px;box-shadow:none}
+.role-form-fallback .role-create-info-card{padding:36px 36px 34px;position:sticky;top:20px}
+.role-form-fallback .role-create-info-head{display:flex;align-items:center;gap:22px;margin-bottom:18px}
+.role-form-fallback .role-create-card-icon{width:72px;height:72px;border-radius:24px;background:#eef1ff;color:#6050ff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.role-form-fallback .role-create-card-icon svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.role-form-fallback .role-create-info-heading h2,.role-form-fallback .role-create-permissions-head h2{margin:0;color:#101832;font-weight:800}
+.role-form-fallback .role-create-info-heading h2{font-size:26px;line-height:1.15;letter-spacing:-.045em}
+.role-form-fallback .role-create-field{margin-top:28px}
+.role-form-fallback .role-create-field label{display:block;margin-bottom:14px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#91a1ba}
+.role-form-fallback .role-create-field input{width:100%;height:68px;border-radius:24px;background:#f8fafc;border:1.5px solid #dde5ef;padding:0 22px;font-size:18px;color:#23304b;outline:none}
+.role-form-fallback .role-create-field input[readonly]{background:#f8fafc;color:#1f2c46}
+.role-form-fallback .role-create-permissions-card{padding:46px 46px 42px;min-height:820px}
+.role-form-fallback .role-create-permissions-head{display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
+.role-form-fallback .role-create-permissions-head h2{font-size:58px;line-height:1.02;letter-spacing:-.065em;color:#0f1731}
+.role-form-fallback .role-create-permissions-head p{margin:0;font-size:18px;line-height:1.45;color:#71829e;max-width:760px}
+.role-form-fallback .role-create-permission-grid{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:28px;margin-top:40px;align-items:start}
+.role-form-fallback .permission-group-card{display:flex;flex-direction:column;min-height:260px;padding:30px 28px 28px;border:1px solid #e4ebf5;border-radius:34px;background:#fff}
+.role-form-fallback .permission-group-card--selected{border-color:#cfc9ff;box-shadow:0 12px 28px rgba(96,80,255,.08)}
+.role-form-fallback .permission-group-master,.role-form-fallback .permission-item-row{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:16px;align-items:start;cursor:pointer}
+.role-form-fallback .permission-group-heading{display:block;min-width:0}
+.role-form-fallback .permission-group-master input,.role-form-fallback .permission-item-row input{position:absolute;opacity:0;pointer-events:none}
+.role-form-fallback .permission-check-ui{width:26px;height:26px;border-radius:5px;border:2px solid #c4cfdd;background:#fff;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.role-form-fallback .permission-group-master input:checked + .permission-check-ui,
+.role-form-fallback .permission-item-row input:checked + .permission-check-ui{border-color:#7b6dff;background:#fff}
+.role-form-fallback .permission-group-master input:checked + .permission-check-ui::after,
+.role-form-fallback .permission-item-row input:checked + .permission-check-ui::after{content:'';width:7px;height:13px;border-right:2px solid #7b6dff;border-bottom:2px solid #7b6dff;transform:rotate(45deg) translate(-1px,-1px)}
+.role-form-fallback .permission-group-master input:indeterminate + .permission-check-ui::after{content:'';width:11px;height:2px;border-radius:2px;background:#7b6dff;transform:none}
+.role-form-fallback .permission-group-title{font-size:22px;line-height:1.28;letter-spacing:-.03em;color:#111a33;font-weight:800;display:block;word-break:normal;overflow-wrap:break-word}
+.role-form-fallback .permission-group-divider{height:1px;background:#e7edf6;margin:22px 0}
+.role-form-fallback .permission-group-list{display:grid;grid-template-columns:1fr;gap:14px;align-content:start}
+.role-form-fallback .permission-item-row .permission-check-ui{margin-top:3px;width:22px;height:22px;border-width:2px;border-radius:4px}
+.role-form-fallback .permission-item-label{font-size:16px;line-height:1.42;color:#6a7c99;letter-spacing:0;word-break:normal;overflow-wrap:break-word}
+@media (max-width:1400px){.role-form-fallback .role-create-grid{grid-template-columns:290px minmax(0,1fr);gap:30px}.role-form-fallback .role-create-permission-grid{grid-template-columns:repeat(3,minmax(240px,1fr));gap:24px 20px}.role-form-fallback .role-create-permissions-head h2{font-size:48px}}
+@media (max-width:1180px){.role-form-fallback .role-create-permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.role-form-fallback .role-create-grid{grid-template-columns:1fr}.role-form-fallback .role-create-info-card{position:static}.role-form-fallback .role-create-permission-grid{grid-template-columns:1fr}.role-form-fallback .role-create-permissions-head h2,.role-form-fallback .role-create-heading h1{font-size:42px}}
+</style>
+
+<form method="post" action="index.php?route=pages/save" class="role-create-page role-create-page--exact role-form-fallback" id="roleCreateForm">
+    <input type="hidden" name="slug" value="roles">
+    <input type="hidden" name="status" value="aktif">
+    <input type="hidden" name="keterangan" value="">
+
+    <div class="role-create-header">
+        <div class="role-create-heading-wrap">
+            <a href="index.php?route=roles" class="role-create-back" aria-label="Kembali ke role">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5.5 5 5.5"></path></svg>
+            </a>
+            <div class="role-create-heading">
+                <h1>Tambah Role</h1>
+                <p>Buat role baru dan atur hak aksesnya.</p>
+            </div>
+        </div>
+
+        <button type="submit" class="role-create-save-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 4v6h8V4"></path><path d="M9 18h6"></path></svg>
+            <span>Simpan Role</span>
+        </button>
+    </div>
+
+    <div class="role-create-grid">
+        <section class="role-create-info-card">
+            <div class="role-create-info-head">
+                <div class="role-create-card-icon"><?php echo nav_icon('role'); ?></div>
+                <div class="role-create-info-heading">
+                    <h2>Info Role</h2>
+                </div>
+            </div>
+
+            <div class="role-create-field">
+                <label for="roleNameInput">Nama Role</label>
+                <input id="roleNameInput" name="judul" type="text" placeholder="Mis. Admin" required>
+            </div>
+
+            <div class="role-create-field">
+                <label for="roleGuardInput">Guard</label>
+                <input id="roleGuardInput" type="text" value="web" readonly>
+            </div>
+        </section>
+
+        <section class="role-create-permissions-card">
+            <div class="role-create-permissions-head">
+                <h2>Hak Akses Permission</h2>
+                <p>Pilih pengaturan akses (permission) yang dapat digunakan oleh role ini.</p>
+            </div>
+
+            <div class="role-create-permission-grid">
+                <?php foreach ($permissionCatalog as $group): ?>
+                    <?php
+                    $groupKey = (string) ($group['key'] ?? 'group');
+                    $groupTitle = (string) ($group['title'] ?? 'Permission');
+                    $items = array_values($group['items'] ?? []);
+                    ?>
+                    <article class="permission-group-card" data-permission-group="<?php echo e($groupKey); ?>">
+                        <label class="permission-group-master">
+                            <input type="checkbox" class="permission-master-checkbox" data-master-checkbox>
+                            <span class="permission-check-ui"></span>
+                            <span class="permission-group-heading">
+                                <span class="permission-group-title"><?php echo $wrapPermissionText($groupTitle); ?></span>
+                            </span>
+                        </label>
+                        <div class="permission-group-divider"></div>
+                        <div class="permission-group-list" aria-label="Daftar permission">
+                            <?php foreach ($items as $permission): ?>
+                                <label class="permission-item-row">
+                                    <input type="checkbox" name="permissions[]" value="<?php echo e((string) $permission); ?>" <?php echo isset($selectedPermissions[(string) $permission]) ? 'checked' : ''; ?> data-child-checkbox>
+                                    <span class="permission-check-ui"></span>
+                                    <span class="permission-item-label"><?php echo $wrapPermissionText((string) $permission); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </div>
+</form>
+
+<script>
+(function () {
+    var groups = document.querySelectorAll('[data-permission-group]');
+
+    function syncMaster(group) {
+        var master = group.querySelector('[data-master-checkbox]');
+        var items = Array.prototype.slice.call(group.querySelectorAll('[data-child-checkbox]'));
+        if (!master || !items.length) return;
+        var checked = items.filter(function (item) { return item.checked; }).length;
+        master.indeterminate = checked > 0 && checked < items.length;
+        master.checked = checked === items.length;
+    }
+
+    function syncVisual(group) {
+        var checked = group.querySelectorAll('[data-child-checkbox]:checked').length > 0;
+        group.classList.toggle('permission-group-card--selected', checked);
+    }
+
+    groups.forEach(function (group) {
+        var master = group.querySelector('[data-master-checkbox]');
+        var items = Array.prototype.slice.call(group.querySelectorAll('[data-child-checkbox]'));
+        if (master) {
+            master.addEventListener('change', function () {
+                items.forEach(function (item) { item.checked = master.checked; });
+                syncMaster(group);
+                syncVisual(group);
+            });
+        }
+        items.forEach(function (item) {
+            item.addEventListener('change', function () {
+                syncMaster(group);
+                syncVisual(group);
+            });
+        });
+        syncMaster(group);
+        syncVisual(group);
+    });
+})();
+</script>

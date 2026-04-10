@@ -1,0 +1,14 @@
+AKUN LOGIN DEFAULT
+
+Admin
+- Username: admin
+- Password: admin_123
+
+HR
+- Username: hr
+- Password: hr_123
+
+Catatan:
+- Kredensial ini sudah disiapkan di database SQLite bawaan paket.
+- File SQL instalasi dan kode default akun HR juga telah disesuaikan.
+- Setelah instalasi pertama, disarankan untuk segera mengganti password default.

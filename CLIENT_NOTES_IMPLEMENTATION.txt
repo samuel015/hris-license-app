@@ -1,0 +1,14 @@
+Perubahan satu paket:
+- Portal publik daftar wajah tanpa login
+- Portal publik absen wajah/selfie + GPS tanpa login
+- Import/export pegawai via CSV template yang sama
+- Sinkron approval cuti ke data absensi
+- Approval cuti manager -> super admin
+- Dokumen pegawai di form edit pegawai
+- Kontak darurat pegawai
+- Penyesuaian payroll: terlambat max 5x x 10.000, kasbon obat per bulan, saldo kasbon per bulan
+- Template Settings: form cuti, form lembur, slip gaji
+
+Catatan teknis:
+- Portal "wajah" pada paket ini memakai registrasi foto wajah + selfie absensi. Ini sudah siap dipakai untuk alur operasional, tetapi belum memakai engine biometrik AI penuh untuk pencocokan otomatis 1:N.
+- Semua perubahan digabungkan dalam satu ZIP project.

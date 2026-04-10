@@ -1,0 +1,4 @@
+username,nama_shift,tanggal_mulai,tanggal_akhir,status_absen,lock_location
+hr,Shift Pagi,2026-03-01,2026-03-07,belum_absen,0
+dokter1,Shift Malam,2026-03-08,2026-03-08,hadir,1
+perawat1,Shift Sore,2026-03-09,2026-03-10,izin,0

@@ -1,0 +1,14 @@
+RewriteEngine On
+
+RewriteRule ^(?:assets|uploads)/(.*)$ public/$0 [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^$ index.php [L,QSA]
+RewriteRule ^(.+)$ index.php?route=$1 [L,QSA]
+
+<FilesMatch "^\.env$">
+    Require all denied
+</FilesMatch>

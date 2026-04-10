@@ -1,0 +1,178 @@
+<?php
+$rows = $assignmentRows ?? [];
+$employees = $assignmentEmployees ?? [];
+$filters = $assignmentFilters ?? ['start_date' => '', 'end_date' => ''];
+$editRow = $assignmentEditRow ?? null;
+$openModal = !empty($assignmentOpenModal);
+$formAction = route_url('assignments/save');
+?>
+<div class="assignments-page">
+    <div class="assignments-page-header">
+        <div>
+            <h1>Penugasan Kerja</h1>
+        </div>
+        <button type="button" class="assignments-add-btn" data-assignment-open>
+            <span>+</span>
+            <span>Tambah Penugasan</span>
+        </button>
+    </div>
+
+    <div class="assignments-shell">
+        <form class="assignments-filters" method="get" action="<?php echo e(route_url('assignments')); ?>">
+            <input type="hidden" name="route" value="assignments">
+            <div class="assignments-filter-input">
+                <input type="date" name="start_date" value="<?php echo e($filters['start_date'] ?? ''); ?>" placeholder="Tanggal Mulai">
+            </div>
+            <div class="assignments-filter-input">
+                <input type="date" name="end_date" value="<?php echo e($filters['end_date'] ?? ''); ?>" placeholder="Tanggal Akhir">
+            </div>
+            <button class="assignments-search-btn" type="submit" aria-label="Cari">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            </button>
+        </form>
+
+        <div class="assignments-table-wrap">
+            <table class="assignments-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nomor Penugasan</th>
+                        <th>Tanggal</th>
+                        <th>Nama Pegawai</th>
+                        <th>Judul</th>
+                        <th>Rincian</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($rows): ?>
+                        <?php foreach ($rows as $index => $row): ?>
+                            <tr>
+                                <td><?php echo e($index + 1); ?></td>
+                                <td><a class="assignments-number" href="<?php echo e(route_url('assignments')); ?>?edit=<?php echo e($row['id']); ?>&modal=edit"><?php echo e($row['task_number']); ?></a></td>
+                                <td><?php echo e(date('j/n/Y', strtotime((string) $row['task_date']))); ?></td>
+                                <td><?php echo e($row['employee_display']); ?></td>
+                                <td><?php echo e($row['task_title']); ?></td>
+                                <td><?php echo e($row['task_description'] ?: '-'); ?></td>
+                                <td>
+                                    <div class="assignments-progress-cell">
+                                        <div class="assignments-progress-bar"><span style="width: <?php echo e((string) $row['progress_value']); ?>%"></span></div>
+                                        <strong><?php echo e((string) $row['progress_value']); ?>%</strong>
+                                    </div>
+                                </td>
+                                <td><span class="assignments-status-badge"><?php echo e($row['status_label']); ?></span></td>
+                                <td>
+                                    <div class="assignments-actions">
+                                        <a href="<?php echo e(route_url('assignments')); ?>?edit=<?php echo e($row['id']); ?>&modal=edit" class="assignments-icon-link" aria-label="Edit">
+                                            <svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"></path></svg>
+                                        </a>
+                                        <form method="post" action="<?php echo e(route_url('assignments/delete')); ?>" onsubmit="return confirm('Hapus penugasan ini?');">
+                                            <input type="hidden" name="id" value="<?php echo e($row['id']); ?>">
+                                            <button type="submit" class="assignments-icon-link" aria-label="Hapus">
+                                                <svg viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="9" class="assignments-empty">Belum ada data penugasan.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="assignments-modal<?php echo $openModal ? ' open' : ''; ?>" data-assignment-modal>
+    <div class="assignments-modal-backdrop" data-assignment-close></div>
+    <div class="assignments-modal-dialog">
+        <div class="assignments-modal-header">
+            <div class="assignments-modal-title-wrap">
+                <span class="assignments-modal-badge">
+                    <svg viewBox="0 0 24 24"><path d="M4 12h16"></path><path d="M12 4v16"></path></svg>
+                </span>
+                <div>
+                    <h3>Tambah Penugasan Baru</h3>
+                </div>
+            </div>
+            <button type="button" class="assignments-modal-close" data-assignment-close>
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+            </button>
+        </div>
+
+        <form method="post" action="<?php echo e($formAction); ?>" class="assignments-modal-form">
+            <input type="hidden" name="id" value="<?php echo e($editRow['id'] ?? ''); ?>">
+            <div class="assignments-modal-grid two">
+                <div class="assignments-modal-field">
+                    <label>Karyawan</label>
+                    <select name="employee_id">
+                        <option value="">-- Pilih Karyawan --</option>
+                        <?php foreach ($employees as $employee): ?>
+                            <option value="<?php echo e($employee['id']); ?>" <?php echo ((int) ($editRow['employee_id'] ?? 0) === (int) $employee['id']) ? 'selected' : ''; ?>><?php echo e($employee['name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="hidden" name="employee_name" value="<?php echo e($editRow['employee_name'] ?? ''); ?>">
+                </div>
+                <div class="assignments-modal-field">
+                    <label>Nomor Penugasan</label>
+                    <input type="text" name="task_number" value="<?php echo e($editRow['task_number'] ?? ''); ?>" placeholder="Contoh: PK-2026-003" required>
+                </div>
+            </div>
+            <div class="assignments-modal-grid two">
+                <div class="assignments-modal-field">
+                    <label>Tanggal</label>
+                    <input type="date" name="task_date" value="<?php echo e($editRow['task_date'] ?? date('Y-m-d')); ?>" required>
+                </div>
+                <div class="assignments-modal-field">
+                    <label>Judul Tugas</label>
+                    <input type="text" name="task_title" value="<?php echo e($editRow['task_title'] ?? ''); ?>" required>
+                </div>
+            </div>
+            <div class="assignments-modal-field">
+                <label>Rincian / Deskripsi</label>
+                <textarea name="task_description"><?php echo e($editRow['task_description'] ?? ''); ?></textarea>
+            </div>
+            <input type="hidden" name="status" value="<?php echo e($editRow['status'] ?? 'in progress'); ?>">
+            <input type="hidden" name="progress" value="<?php echo e((string) ($editRow['progress'] ?? 0)); ?>">
+            <div class="assignments-modal-actions">
+                <button type="button" class="assignments-modal-btn light" data-assignment-close>Batal</button>
+                <button type="submit" class="assignments-modal-btn primary">Simpan Data</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function(){
+    const modal = document.querySelector('[data-assignment-modal]');
+    if (!modal) return;
+    const openBtn = document.querySelector('[data-assignment-open]');
+    const open = () => document.body.classList.add('assignment-modal-open');
+    const close = () => {
+        document.body.classList.remove('assignment-modal-open');
+        modal.classList.remove('open');
+        if (window.location.search.includes('modal=')) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('modal');
+            url.searchParams.delete('edit');
+            window.history.replaceState({}, '', url.toString());
+        }
+    };
+    if (modal.classList.contains('open')) {
+        open();
+    }
+    openBtn && openBtn.addEventListener('click', function(){
+        modal.classList.add('open');
+        open();
+    });
+    modal.querySelectorAll('[data-assignment-close]').forEach(function(el){
+        el.addEventListener('click', close);
+    });
+})();
+</script>

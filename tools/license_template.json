@@ -1,0 +1,12 @@
+{
+  "payload": {
+    "customer_name": "Nama Client",
+    "license_key": "CLIENT-001",
+    "product": "HRIS Premium",
+    "issued_at": "2026-04-10",
+    "expires_at": "2027-04-10",
+    "allowed_hosts": ["localhost"],
+    "request_codes": ["PASTE_REQUEST_CODE_HERE"]
+  },
+  "signature": "GENERATED_BY_SIGN_LICENSE_TOOL"
+}

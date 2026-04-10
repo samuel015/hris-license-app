@@ -1,0 +1,126 @@
+<?php
+$permissionCatalog = $permissionCatalog ?? [];
+$selectedPermissions = array_fill_keys($selectedPermissions ?? [], true);
+$wrapPermissionText = static function (string $text): string {
+    return str_replace(['-', '.'], ['-<wbr>', '.<wbr>'], e($text));
+};
+?>
+<form method="post" action="index.php?route=pages/save" class="role-create-page role-create-page--exact" id="roleCreateForm">
+    <input type="hidden" name="slug" value="roles">
+    <input type="hidden" name="status" value="aktif">
+    <input type="hidden" name="keterangan" value="">
+
+    <div class="role-create-header">
+        <div class="role-create-heading-wrap">
+            <a href="index.php?route=roles" class="role-create-back" aria-label="Kembali ke role">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5.5 5 5.5"></path></svg>
+            </a>
+            <div class="role-create-heading">
+                <h1>Tambah Role</h1>
+                <p>Buat role baru dan atur hak aksesnya.</p>
+            </div>
+        </div>
+
+        <button type="submit" class="role-create-save-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 4v6h8V4"></path><path d="M9 18h6"></path></svg>
+            <span>Simpan Role</span>
+        </button>
+    </div>
+
+    <div class="role-create-grid">
+        <section class="role-create-info-card">
+            <div class="role-create-info-head">
+                <div class="role-create-card-icon"><?php echo nav_icon('role'); ?></div>
+                <div class="role-create-info-heading">
+                    <h2>Info Role</h2>
+                </div>
+            </div>
+
+            <div class="role-create-field">
+                <label for="roleNameInput">Nama Role</label>
+                <input id="roleNameInput" name="judul" type="text" placeholder="Mis. Admin" required>
+            </div>
+
+            <div class="role-create-field">
+                <label for="roleGuardInput">Guard</label>
+                <input id="roleGuardInput" type="text" value="web" readonly>
+            </div>
+        </section>
+
+        <section class="role-create-permissions-card">
+            <div class="role-create-permissions-head">
+                <h2>Hak Akses Permission</h2>
+                <p>Pilih pengaturan akses (permission) yang dapat digunakan oleh role ini.</p>
+            </div>
+
+            <div class="role-create-permission-grid">
+                <?php foreach ($permissionCatalog as $group): ?>
+                    <?php
+                    $groupKey = (string) ($group['key'] ?? 'group');
+                    $groupTitle = (string) ($group['title'] ?? 'Permission');
+                    $items = array_values($group['items'] ?? []);
+                    ?>
+                    <article class="permission-group-card" data-permission-group="<?php echo e($groupKey); ?>">
+                        <label class="permission-group-master">
+                            <input type="checkbox" class="permission-master-checkbox" data-master-checkbox>
+                            <span class="permission-check-ui"></span>
+                            <span class="permission-group-heading">
+                                <span class="permission-group-title"><?php echo $wrapPermissionText($groupTitle); ?></span>
+                            </span>
+                        </label>
+                        <div class="permission-group-divider"></div>
+                        <div class="permission-group-list" aria-label="Daftar permission">
+                            <?php foreach ($items as $permission): ?>
+                                <label class="permission-item-row">
+                                    <input type="checkbox" name="permissions[]" value="<?php echo e((string) $permission); ?>" <?php echo isset($selectedPermissions[(string) $permission]) ? 'checked' : ''; ?> data-child-checkbox>
+                                    <span class="permission-check-ui"></span>
+                                    <span class="permission-item-label"><?php echo $wrapPermissionText((string) $permission); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </div>
+</form>
+
+<script>
+(function () {
+    var groups = document.querySelectorAll('[data-permission-group]');
+
+    function syncMaster(group) {
+        var master = group.querySelector('[data-master-checkbox]');
+        var items = Array.prototype.slice.call(group.querySelectorAll('[data-child-checkbox]'));
+        if (!master || !items.length) return;
+        var checked = items.filter(function (item) { return item.checked; }).length;
+        master.indeterminate = checked > 0 && checked < items.length;
+        master.checked = checked === items.length;
+    }
+
+    function syncVisual(group) {
+        var checked = group.querySelectorAll('[data-child-checkbox]:checked').length > 0;
+        group.classList.toggle('permission-group-card--selected', checked);
+    }
+
+    groups.forEach(function (group) {
+        var master = group.querySelector('[data-master-checkbox]');
+        var items = Array.prototype.slice.call(group.querySelectorAll('[data-child-checkbox]'));
+        if (master) {
+            master.addEventListener('change', function () {
+                items.forEach(function (item) { item.checked = master.checked; });
+                syncMaster(group);
+                syncVisual(group);
+            });
+        }
+        items.forEach(function (item) {
+            item.addEventListener('change', function () {
+                syncMaster(group);
+                syncVisual(group);
+            });
+        });
+        syncMaster(group);
+        syncVisual(group);
+    });
+})();
+</script>

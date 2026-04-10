@@ -1,0 +1,16 @@
+Folder ini berisi dokumen penjualan yang netral platform.
+
+Isi folder:
+- 01_Manual_Book_HRIS_Web_Absensi.docx
+- 02_Deskripsi_Produk_Multi_Platform.docx
+- logo_web_absensi.png
+
+Dokumen dibuat berdasarkan struktur source code yang ada di paket saat ini.
+
+
+Tambahan terbaru:
+- 03_Lisensi_Penggunaan_Produk.docx
+- 04_Faktor_Penambah_Harga_dan_Opsi_Paket.docx
+Dokumen tersebut dapat dipakai untuk memperjelas lisensi buyer serta menjelaskan paket layanan tambahan yang membuat harga jual meningkat.
+- 05_Akun_Login_Default.docx
+Dokumen ini menjelaskan username dan password default untuk akun Admin dan HR yang dibedakan agar lebih aman saat demo maupun penjualan.
